@@ -25,7 +25,7 @@ The typewriter effect runs only on an interactive terminal. Output sent to a pip
 
 ## Data and terminal startup
 
-- Existing user quotes and cache in `~/The_Computer/Terminal/` are used as before. Without a user quotes file, the script reads the bundled `Quotes.txt` in place. Adding the first user quote initializes a copy of that list in the user directory.
+- Existing user quotes and cache in `~/The_Computer/Terminal/` are used as before. If the user file is missing, blank or unreadable, the script tries bundled `Quotes.txt` before using built-in quotes. UTF-8 files with or without a byte-order mark are supported. Adding the first user quote initializes a copy of that list in the user directory.
 - No configuration is edited automatically. To opt in on a shell you already configure yourself, add an invocation of the script at its absolute path to your interactive startup file. Skip this for scripts and noninteractive shells; a normal quote display may contact ZenQuotes.
 - An older release may already have added a block beginning with `# Run motivation script` and a second block beginning with `# Functions to handle commands for Motivational Quotes`. This update does not remove or replace those blocks. Review your own configuration before editing anything.
 
