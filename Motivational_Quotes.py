@@ -182,15 +182,18 @@ def remove_ansi_codes(text):
     return ansi_escape.sub('', text)
 
 def type_effect(text, delay=0.03):
-    """
-    Display text with a typewriter effect.
-    """
-    clean_text = remove_ansi_codes(text)  # Remove ANSI escape codes from the text
-    for char in clean_text:  # Iterate through each character in the text
-        sys.stdout.write(char)  # Write the character to stdout
-        sys.stdout.flush()  # Flush the stdout buffer
-        time.sleep(delay)  # Sleep for a short delay
-    sys.stdout.flush()  # Ensure all characters are written to stdout
+    """Animate on an interactive terminal; write redirected output at once."""
+    clean_text = remove_ansi_codes(text)
+    if delay <= 0 or not sys.stdout.isatty():
+        sys.stdout.write(clean_text)
+        sys.stdout.flush()
+        return
+
+    for char in clean_text:
+        sys.stdout.write(char)
+        sys.stdout.flush()
+        time.sleep(delay)
+
 
 def display_quote(*, offline=False):
     """
