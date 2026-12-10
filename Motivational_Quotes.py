@@ -223,8 +223,19 @@ def add_quote(quote):
     if quote.splitlines() != [quote]:
         raise ValueError("Enter the quote on one line.")
     initialize_quotes_file()
-    with open(QUOTES_FILE, "a", encoding="utf-8") as file:
-        file.write(text + "\n")
+    # Inspect the final bytes without decoding or rewriting existing quotes.
+    with open(QUOTES_FILE, "a+b") as file:
+        size = file.seek(0, os.SEEK_END)
+        file.seek(max(0, size - 2))
+        tail = file.read(2)
+        if tail.endswith(b"\r\n"):
+            newline = b"\r\n"
+        elif tail.endswith(b"\r"):
+            newline = b"\r"
+        else:
+            newline = b"\n"
+        separator = newline if size and not tail.endswith((b"\r", b"\n")) else b""
+        file.write(separator + text.encode("utf-8") + newline)
     print("\n✅ Quote added successfully!\n")
 
 
