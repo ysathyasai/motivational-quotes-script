@@ -69,3 +69,23 @@ class AddQuoteTests(unittest.TestCase):
         result = self.run_add("Next.")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.user_quotes.read_bytes(), b"Next.\n")
+
+    def test_add_reports_blocked_data_directory_without_traceback(self):
+        blocker = self.home / "The_Computer"
+        blocker.write_bytes(b"Existing fixture.")
+        result = self.run_add("A valid quote.")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Could not save quote", result.stderr)
+        self.assertIn(str(self.user_quotes), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertNotIn("successfully", result.stdout)
+        self.assertEqual(blocker.read_bytes(), b"Existing fixture.")
+
+    def test_add_reports_directory_at_quote_file_path_without_overwriting_it(self):
+        self.user_quotes.mkdir(parents=True)
+        result = self.run_add("A valid quote.")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Check that the directory exists and is writable", result.stderr)
+        self.assertIn(str(self.user_quotes), result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(list(self.user_quotes.iterdir()), [])
