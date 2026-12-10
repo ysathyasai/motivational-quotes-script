@@ -2,6 +2,7 @@ import os  # Import the os module for interacting with the operating system
 import random  # Import the random module for generating random numbers
 import requests  # Import the requests module for making HTTP requests
 import json  # Import the json module for working with JSON data
+import tempfile
 import time  # Import the time module for time-related functions
 import sys  # Import the sys module for interacting with the Python interpreter
 from colorama import Fore, Style, init  # Import colorama for colored text output
@@ -130,12 +131,28 @@ def load_cache():
 
 
 def save_cache(quotes):
-    """
-    Save the quotes to the cache.
-    """
-    os.makedirs(TERMINAL_FOLDER, exist_ok=True)
-    with open(CACHE_FILE, "w", encoding="utf-8") as file:  # Open the cache file in write mode
-        json.dump({"timestamp": time.time(), "quotes": quotes}, file)  # Save the quotes with a timestamp
+    """Replace the optional cache only after a complete write."""
+    temp_path = None
+    try:
+        cache_dir = os.path.dirname(CACHE_FILE) or "."
+        os.makedirs(cache_dir, exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=cache_dir, prefix=".quotes-", suffix=".tmp", delete=False
+        ) as file:
+            temp_path = file.name
+            json.dump({"timestamp": time.time(), "quotes": quotes}, file)
+        os.replace(temp_path, CACHE_FILE)
+        temp_path = None
+    except OSError:
+        return False
+    finally:
+        if temp_path is not None:
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
+    return True
+
 
 def get_quote():
     """
