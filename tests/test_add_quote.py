@@ -43,3 +43,29 @@ class AddQuoteTests(unittest.TestCase):
                 self.assertEqual(result.returncode, 2, result.stdout)
                 self.assertIn(message, result.stderr)
                 self.assertEqual(list(self.home.iterdir()), [])
+
+    def test_add_keeps_an_unterminated_existing_quote_on_its_own_line(self):
+        self.user_quotes.parent.mkdir(parents=True)
+        old = "Existing Telugu: సాయి.".encode("utf-8")
+        self.user_quotes.write_bytes(old)
+        result = self.run_add("Next.")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.user_quotes.read_bytes(), old + b"\nNext.\n")
+        self.assertEqual(self.user_quotes.read_text(encoding="utf-8").splitlines(), ["Existing Telugu: సాయి.", "Next."])
+
+    def test_add_preserves_existing_crlf_and_lf_bytes(self):
+        self.user_quotes.parent.mkdir(parents=True)
+        for newline in (b"\n", b"\r\n", b"\r"):
+            with self.subTest(newline=newline):
+                old = b"Existing." + newline
+                self.user_quotes.write_bytes(old)
+                result = self.run_add("Next.")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(self.user_quotes.read_bytes(), old + b"Next." + newline)
+
+    def test_add_does_not_insert_blank_line_into_empty_file(self):
+        self.user_quotes.parent.mkdir(parents=True)
+        self.user_quotes.write_bytes(b"")
+        result = self.run_add("Next.")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.user_quotes.read_bytes(), b"Next.\n")
