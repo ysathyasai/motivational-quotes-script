@@ -7,51 +7,12 @@ import sys  # Import the sys module for interacting with the Python interpreter
 from colorama import Fore, Style, init  # Import colorama for colored text output
 import re  # Import re for regex operations
 
-# Set the environment variable for UTF-8 encoding
-os.environ["PYTHONIOENCODING"] = "utf-8"
-
-# Initialize colorama for colored text
-init(autoreset=True)
-
-# Define folder and file paths
-HOME = os.path.expanduser("~")  # Get the user's home directory
-COMPUTER_FOLDER = os.path.join(HOME, "The_Computer")  # Define the path for "The_Computer" folder
-TERMINAL_FOLDER = os.path.join(COMPUTER_FOLDER, "Terminal")  # Define the path for "Terminal" folder
-SCRIPT_PATH = os.path.join(TERMINAL_FOLDER, "Motivational_Quotes.py")  # Path for the script
-QUOTES_FILE = os.path.join(TERMINAL_FOLDER, "Quotes.txt")  # Path for the quotes file
-CACHE_FILE = os.path.join(TERMINAL_FOLDER, "quotes_cache.json")  # Path for the cache file
-GITIGNORE_FILE = os.path.join(TERMINAL_FOLDER, ".gitignore")  # Path for the .gitignore file
-SETUP_FILE = os.path.join(TERMINAL_FOLDER, "setup.json")  # Path for the setup file
-
-# Detect the shell configuration file based on the operating system
-if os.name == 'nt':
-    SHELL_CONFIG_PATH = os.path.join(HOME, "_shell_setup.cmd")  # Path for a custom setup file on Windows
-elif 'TERMUX_VERSION' in os.environ:
-    if os.path.exists(os.path.join(HOME, ".zshrc")):
-        SHELL_CONFIG_PATH = os.path.join(HOME, ".zshrc")  # Path for the .zshrc file in Termux
-    else:
-        SHELL_CONFIG_PATH = os.path.join(HOME, ".bashrc")  # Path for the .bashrc file in Termux
-elif os.name == "posix" and "Darwin" in os.uname().sysname:
-    SHELL_CONFIG_PATH = os.path.join(HOME, ".zshrc")  # Path for the .zshrc file on macOS
-else:
-    SHELL_CONFIG_PATH = os.path.join(HOME, ".bashrc")  # Path for the .bashrc file on Linux
-
-# Ensure folders exist and move necessary files if not already present
-os.makedirs(TERMINAL_FOLDER, exist_ok=True)  # Create the "Terminal" folder if it doesn't exist
-
-def move_file(src, dst):
-    """
-    Move a file from src to dst if it exists at src and does not exist at dst.
-    """
-    if os.path.exists(src) and not os.path.exists(dst):  # Check if the source file exists and the destination doesn't
-        import shutil  # Import shutil for file operations
-        shutil.move(src, dst)  # Move the file
-
-# Move the script, quotes, cache, and .gitignore files to the appropriate directory
-move_file(sys.argv[0], SCRIPT_PATH)
-move_file("Quotes.txt", QUOTES_FILE)
-move_file("quotes_cache.json", CACHE_FILE)
-move_file(".gitignore", GITIGNORE_FILE)
+# Runtime data goes in the existing user directory. Bundled quotes are read in place.
+HOME = os.path.expanduser("~")
+TERMINAL_FOLDER = os.path.join(HOME, "The_Computer", "Terminal")
+QUOTES_FILE = os.path.join(TERMINAL_FOLDER, "Quotes.txt")
+CACHE_FILE = os.path.join(TERMINAL_FOLDER, "quotes_cache.json")
+BUNDLED_QUOTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "Quotes.txt")
 
 # Default quotes (used if Quotes.txt is missing)
 DEFAULT_QUOTES = [
@@ -96,17 +57,21 @@ def initialize_quotes_file():
     """
     Ensure Quotes.txt exists. If not, create it with default quotes.
     """
-    if not os.path.exists(QUOTES_FILE):  # Check if the quotes file exists
-        with open(QUOTES_FILE, "w", encoding="utf-8") as file:  # Open the file in write mode
-            file.write("\n".join(DEFAULT_QUOTES) + "\n")  # Write the default quotes to the file
+    if not os.path.exists(QUOTES_FILE):
+        quotes = load_quotes()
+        os.makedirs(TERMINAL_FOLDER, exist_ok=True)
+        with open(QUOTES_FILE, "w", encoding="utf-8") as file:
+            file.write("\n".join(quotes) + "\n")
 
 def load_quotes():
     """
-    Load quotes from Quotes.txt. If missing, use built-in quotes.
+    Load user quotes, or read the bundled file without copying it.
     """
-    initialize_quotes_file()  # Ensure the quotes file exists
+    path = QUOTES_FILE if os.path.exists(QUOTES_FILE) else BUNDLED_QUOTES
+    if not os.path.exists(path):
+        return DEFAULT_QUOTES
     try:
-        with open(QUOTES_FILE, "r", encoding="utf-8") as file:  # Open the quotes file in read mode
+        with open(path, "r", encoding="utf-8") as file:  # Open the quotes file in read mode
             return [line.strip() for line in file.readlines() if line.strip()] or DEFAULT_QUOTES  # Read the quotes and return them
     except Exception as e:
         print(f"{Fore.RED}⚠️ Error loading quotes: {e}")  # Print an error message if reading fails
@@ -141,6 +106,7 @@ def save_cache(quotes):
     """
     Save the quotes to the cache.
     """
+    os.makedirs(TERMINAL_FOLDER, exist_ok=True)
     with open(CACHE_FILE, "w", encoding="utf-8") as file:  # Open the cache file in write mode
         json.dump({"timestamp": time.time(), "quotes": quotes}, file)  # Save the quotes with a timestamp
 
@@ -192,13 +158,12 @@ def show_help():
     """
     Display the help menu.
     """
-    print(Fore.GREEN + "\n📖 Motivational Quotes - Help Menu 📖\n" + Style.RESET_ALL)  # Print the help menu header
-    print(Fore.YELLOW + "💡 Every time you open a new terminal, a motivational quote is displayed.\n" + Style.RESET_ALL)  # Explain the main functionality
-    print(Fore.CYAN + "👉 **Commands:**" + Style.RESET_ALL)  # Print the commands header
-    print(Fore.CYAN + "   - `motivate`, `motivational`, `q`, `quote` → Show a new quote manually." + Style.RESET_ALL)  # Explain the command to show a new quote
-    print(Fore.CYAN + "   - `Help_quote` → Show this help menu." + Style.RESET_ALL)  # Explain the command to show the help menu
-    print(Fore.CYAN + "   - `addtoquotes(\"your quote here\")` → Add a new quote to Quotes.txt." + Style.RESET_ALL)  # Explain the command to add a new quote
-    print(Fore.YELLOW + "\n⚡ All quotes are stored in: ~/The_Computer/Terminal/Quotes.txt\n" + Style.RESET_ALL)  # Print the location of the quotes file
+    print("Motivational Quotes")
+    print("  python Motivational_Quotes.py [display_quote]  Show one quote")
+    print("  python Motivational_Quotes.py show_help        Show this help")
+    print('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
+    print(f"User quotes: {QUOTES_FILE}")
+
 
 def add_quote(quote):
     """
@@ -210,47 +175,21 @@ def add_quote(quote):
         file.write(escaped_quote.strip() + "\n")  # Write the new quote to the file
     print("\n✅ Quote added successfully!\n")  # Print a success message
 
-def add_to_shell_config():
-    """
-    Ensure this script runs automatically when a new terminal opens and handles commands.
-    """
-    shell_config_entry = f'\n# Run motivation script\npython3 "{SCRIPT_PATH}" display_quote\n'
-    function_definitions = f'''
-# Functions to handle commands for Motivational Quotes
-function motivate() {{ python3 "{SCRIPT_PATH}" display_quote; }}
-function motivational() {{ python3 "{SCRIPT_PATH}" display_quote; }}
-function q() {{ python3 "{SCRIPT_PATH}" display_quote; }}
-function quote() {{ python3 "{SCRIPT_PATH}" display_quote; }}
-function Help_quote() {{ python3 "{SCRIPT_PATH}" show_help; }}
-function addtoquotes() {{ python3 "{SCRIPT_PATH}" add_quote "$1"; }}
-'''
-    with open(SHELL_CONFIG_PATH, "a+", encoding="utf-8") as shell_config:  # Open the file in append mode
-        shell_config.seek(0)  # Move the file pointer to the beginning of the file
-        content = shell_config.read()  # Read the content of the file
-        if shell_config_entry not in content:  # Check if the entry is not already present
-            shell_config.write(shell_config_entry)  # Write the shell config entry
-            shell_config.write(function_definitions)  # Write the function definitions
-
-def check_if_setup_done():
-    """
-    Check if the user has completed the setup before displaying the help menu.
-    """
-    if not os.path.exists(SETUP_FILE):  # Check if the setup file exists
-        show_help()  # Show the help menu
-        with open(SETUP_FILE, "w", encoding="utf-8") as f:  # Open the setup file in write mode
-            json.dump({"help_shown": True}, f)  # Write to the setup file to mark setup as done
-
-# Main program logic
-if __name__ == "__main__":
-    if len(sys.argv) == 1 or sys.argv[1] == "display_quote":  # Check if no arguments or "display_quote" is passed
-        display_quote()  # Display a quote
-    elif sys.argv[1] == "show_help":  # Check if "show_help" is passed
-        show_help()  # Show the help menu
-    elif sys.argv[1] == "add_quote" and len(sys.argv) > 2:  # Check if "add_quote" is passed with a quote
-        add_quote(sys.argv[2])  # Add the new quote
+def main(argv=None):
+    """Run the selected command without installing shell hooks."""
+    argv = sys.argv[1:] if argv is None else argv
+    init(autoreset=True)
+    if not argv or argv == ["display_quote"]:
+        display_quote()
+    elif argv in (["show_help"], ["--help"], ["-h"]):
+        show_help()
+    elif len(argv) == 2 and argv[0] == "add_quote":
+        add_quote(argv[1])
     else:
-        print(f"{Fore.RED}⚠️ Unknown command or missing arguments." + Style.RESET_ALL)  # Print an error message
+        print("Unknown command or missing arguments. Run with --help.", file=sys.stderr)
+        return 2
+    return 0
 
-    # Ensure the script is added to the shell configuration file
-    add_to_shell_config()
-    check_if_setup_done()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
