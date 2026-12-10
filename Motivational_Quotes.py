@@ -91,16 +91,32 @@ def fetch_quote_from_web():
         print(f"{Fore.RED}⚠️ Error fetching web quote: {e}")  # Print an error message if the request fails
     return None  # Return None if fetching the quote fails
 
+CACHE_TTL_SECONDS = 24 * 60 * 60
+
+
 def load_cache():
-    """
-    Load the cached quotes from the file.
-    """
-    if os.path.exists(CACHE_FILE):  # Check if the cache file exists
-        with open(CACHE_FILE, "r", encoding="utf-8") as file:  # Open the cache file in read mode
-            cache_data = json.load(file)  # Load the JSON data from the file
-            if time.time() - cache_data["timestamp"] < 86400:  # Check if the cache is still valid (24 hours)
-                return cache_data["quotes"]  # Return the cached quotes
-    return None  # Return None if the cache is not valid or doesn't exist
+    """Return fresh legacy cache entries, or treat unreadable data as a miss."""
+    try:
+        with open(CACHE_FILE, "r", encoding="utf-8") as file:
+            cache_data = json.load(file)
+    except (OSError, ValueError, RecursionError):
+        return None
+
+    if not isinstance(cache_data, dict):
+        return None
+    timestamp = cache_data.get("timestamp")
+    quotes = cache_data.get("quotes")
+    if type(timestamp) not in (int, float):
+        return None
+    now = time.time()
+    if not now - CACHE_TTL_SECONDS < timestamp <= now:
+        return None
+    if not isinstance(quotes, list) or not quotes:
+        return None
+    if not all(isinstance(quote, str) and quote.strip() for quote in quotes):
+        return None
+    return quotes
+
 
 def save_cache(quotes):
     """
