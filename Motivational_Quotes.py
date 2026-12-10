@@ -65,18 +65,17 @@ def initialize_quotes_file():
             file.write("\n".join(quotes) + "\n")
 
 def load_quotes():
-    """
-    Load user quotes, or read the bundled file without copying it.
-    """
-    path = QUOTES_FILE if os.path.exists(QUOTES_FILE) else BUNDLED_QUOTES
-    if not os.path.exists(path):
-        return DEFAULT_QUOTES
-    try:
-        with open(path, "r", encoding="utf-8") as file:  # Open the quotes file in read mode
-            return [line.strip() for line in file.readlines() if line.strip()] or DEFAULT_QUOTES  # Read the quotes and return them
-    except Exception as e:
-        print(f"{Fore.RED}⚠️ Error loading quotes: {e}")  # Print an error message if reading fails
-        return DEFAULT_QUOTES  # Return the default quotes if an error occurs
+    """Return the first usable list: user file, bundle, then built-ins."""
+    for path in dict.fromkeys((QUOTES_FILE, BUNDLED_QUOTES)):
+        try:
+            with open(path, encoding="utf-8-sig") as source:
+                quotes = [quote for line in source if (quote := line.strip())]
+        except (OSError, UnicodeError):
+            continue
+        if quotes:
+            return quotes
+    return DEFAULT_QUOTES.copy()
+
 
 QUOTE_API_URL = "https://zenquotes.io/api/random"
 QUOTE_API_TIMEOUT = (2, 3)
