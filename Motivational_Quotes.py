@@ -77,19 +77,30 @@ def load_quotes():
         print(f"{Fore.RED}⚠️ Error loading quotes: {e}")  # Print an error message if reading fails
         return DEFAULT_QUOTES  # Return the default quotes if an error occurs
 
+QUOTE_API_URL = "https://zenquotes.io/api/random"
+QUOTE_API_TIMEOUT = (2, 3)
+
+
 def fetch_quote_from_web():
-    """
-    Fetch a random motivational quote from the web.
-    """
-    url = "https://zenquotes.io/api/random"  # URL for fetching a random quote
+    """Fetch one valid quote; return None if the remote source is unavailable."""
     try:
-        response = requests.get(url)  # Make a GET request to the URL
-        if response.status_code == 200:  # Check if the request was successful
-            quote_data = response.json()  # Parse the JSON response
-            return f"{quote_data[0]['q']} — {quote_data[0]['a']}"  # Format and return the quote
-    except requests.exceptions.RequestException as e:
-        print(f"{Fore.RED}⚠️ Error fetching web quote: {e}")  # Print an error message if the request fails
-    return None  # Return None if fetching the quote fails
+        response = requests.get(QUOTE_API_URL, timeout=QUOTE_API_TIMEOUT)
+        if response.status_code != 200:
+            return None
+        payload = response.json()
+    except (requests.exceptions.RequestException, ValueError, RecursionError):
+        return None
+
+    if not isinstance(payload, list) or not payload or not isinstance(payload[0], dict):
+        return None
+    quote = payload[0].get("q")
+    author = payload[0].get("a")
+    if not isinstance(quote, str) or not quote.strip():
+        return None
+    if not isinstance(author, str) or not author.strip():
+        return None
+    return f"{quote.strip()} — {author.strip()}"
+
 
 CACHE_TTL_SECONDS = 24 * 60 * 60
 
