@@ -254,6 +254,13 @@ def main(argv=None):
         except ValueError as error:
             print(error, file=sys.stderr)
             return 2
+        except OSError:
+            print(
+                f"Could not save quote to {QUOTES_FILE}. "
+                "Check that the directory exists and is writable, and that Quotes.txt is a file.",
+                file=sys.stderr,
+            )
+            return 1
     else:
         print("Unknown command or missing arguments. Run with --help.", file=sys.stderr)
         return 2
