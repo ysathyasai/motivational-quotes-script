@@ -213,14 +213,17 @@ def show_help():
 
 
 def add_quote(quote):
-    """
-    Add a new quote to Quotes.txt.
-    """
-    initialize_quotes_file()  # Ensure the quotes file exists
-    escaped_quote = quote.replace('"', '\\"')  # Escape double quotes in the quote
-    with open(QUOTES_FILE, "a", encoding="utf-8") as file:  # Open the quotes file in append mode
-        file.write(escaped_quote.strip() + "\n")  # Write the new quote to the file
-    print("\n✅ Quote added successfully!\n")  # Print a success message
+    """Append one literal, nonblank line to the user's quote file."""
+    text = quote.strip()
+    if not text:
+        raise ValueError("Enter a nonblank quote.")
+    if quote.splitlines() != [quote]:
+        raise ValueError("Enter the quote on one line.")
+    initialize_quotes_file()
+    with open(QUOTES_FILE, "a", encoding="utf-8") as file:
+        file.write(text + "\n")
+    print("\n✅ Quote added successfully!\n")
+
 
 def main(argv=None):
     """Run the selected command without installing shell hooks."""
@@ -233,7 +236,11 @@ def main(argv=None):
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
     elif len(argv) == 2 and argv[0] == "add_quote":
-        add_quote(argv[1])
+        try:
+            add_quote(argv[1])
+        except ValueError as error:
+            print(error, file=sys.stderr)
+            return 2
     else:
         print("Unknown command or missing arguments. Run with --help.", file=sys.stderr)
         return 2

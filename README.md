@@ -19,6 +19,8 @@ Use `python3` where your system does not provide `python`. The original `show_he
 
 Use `--offline` to read quotes from local files only, without contacting ZenQuotes or reading or writing the cache.
 
+Use `add_quote` with one nonblank line. Punctuation inside the quote is stored as entered.
+
 ## Data and terminal startup
 
 - Existing user quotes and cache in `~/The_Computer/Terminal/` are used as before. Without a user quotes file, the script reads the bundled `Quotes.txt` in place. Adding the first user quote initializes a copy of that list in the user directory.
