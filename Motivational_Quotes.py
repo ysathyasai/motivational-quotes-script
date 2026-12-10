@@ -154,10 +154,12 @@ def save_cache(quotes):
     return True
 
 
-def get_quote():
+def get_quote(*, offline=False):
     """
     Get a random motivational quote (either from file or cached/web).
     """
+    if offline:
+        return random.choice(load_quotes())
     cached_quotes = load_cache()  # Load the cached quotes
     if cached_quotes:  # If cached quotes exist
         return random.choice(cached_quotes)  # Return a random cached quote
@@ -190,12 +192,12 @@ def type_effect(text, delay=0.03):
         time.sleep(delay)  # Sleep for a short delay
     sys.stdout.flush()  # Ensure all characters are written to stdout
 
-def display_quote():
+def display_quote(*, offline=False):
     """
     Display a quote.
     """
     print(Fore.YELLOW + "\n💡 Work Motivation 💡\n" + Style.RESET_ALL)  # Print the header
-    type_effect(Fore.BLUE + get_quote() + Style.RESET_ALL + "\n")  # Display the quote with a typewriter effect in blue
+    type_effect(Fore.BLUE + get_quote(offline=offline) + Style.RESET_ALL + "\n")  # Display the quote with a typewriter effect in blue
     print("\n")
 
 def show_help():
@@ -204,6 +206,7 @@ def show_help():
     """
     print("Motivational Quotes")
     print("  python Motivational_Quotes.py [display_quote]  Show one quote")
+    print("  python Motivational_Quotes.py --offline        Show a local quote without network or cache")
     print("  python Motivational_Quotes.py show_help        Show this help")
     print('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
     print(f"User quotes: {QUOTES_FILE}")
@@ -225,6 +228,8 @@ def main(argv=None):
     init(autoreset=True)
     if not argv or argv == ["display_quote"]:
         display_quote()
+    elif argv in (["--offline"], ["display_quote", "--offline"]):
+        display_quote(offline=True)
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
     elif len(argv) == 2 and argv[0] == "add_quote":

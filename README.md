@@ -10,11 +10,14 @@ A small Python command-line tool that prints a motivational quote. It can use Ze
 
 ```sh
 python Motivational_Quotes.py
+python Motivational_Quotes.py --offline
 python Motivational_Quotes.py --help
 python Motivational_Quotes.py add_quote "Write one small test."
 ```
 
 Use `python3` where your system does not provide `python`. The original `show_help` and `display_quote` command names are still accepted.
+
+Use `--offline` to read quotes from local files only, without contacting ZenQuotes or reading or writing the cache.
 
 ## Data and terminal startup
 
