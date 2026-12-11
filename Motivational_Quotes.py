@@ -180,9 +180,22 @@ def remove_ansi_codes(text):
     )
     return ansi_escape.sub('', text)
 
+def printable(text, stream):
+    """Escape characters that the selected output stream cannot encode."""
+    encoding = getattr(stream, "encoding", None)
+    if isinstance(encoding, str) and encoding:
+        return text.encode(encoding, errors="backslashreplace").decode(encoding)
+    return text
+
+
+def print_line(text="", *, file=None):
+    stream = sys.stdout if file is None else file
+    print(printable(text, stream), file=stream)
+
+
 def type_effect(text, delay=0.03):
     """Animate on an interactive terminal; write redirected output at once."""
-    clean_text = remove_ansi_codes(text)
+    clean_text = printable(remove_ansi_codes(text), sys.stdout)
     if delay <= 0 or not sys.stdout.isatty():
         sys.stdout.write(clean_text)
         sys.stdout.flush()
@@ -200,24 +213,24 @@ def display_quote(*, offline=False, plain=False):
     """
     if plain:
         quote = remove_ansi_codes(get_quote(offline=offline))
-        print(" ".join(line.strip() for line in quote.splitlines() if line.strip()))
+        print_line(" ".join(line.strip() for line in quote.splitlines() if line.strip()))
         return
 
-    print(Fore.YELLOW + "\n💡 Work Motivation 💡\n" + Style.RESET_ALL)  # Print the header
+    print_line(Fore.YELLOW + "\n💡 Work Motivation 💡\n" + Style.RESET_ALL)  # Print the header
     type_effect(Fore.BLUE + get_quote(offline=offline) + Style.RESET_ALL + "\n")  # Display the quote with a typewriter effect in blue
-    print("\n")
+    print_line("\n")
 
 def show_help():
     """
     Display the help menu.
     """
-    print("Motivational Quotes")
-    print("  python Motivational_Quotes.py [display_quote]  Show one quote")
-    print("  python Motivational_Quotes.py --offline        Show a local quote without network or cache")
-    print("  python Motivational_Quotes.py --plain          Write only the quote as one line")
-    print("  python Motivational_Quotes.py show_help        Show this help")
-    print('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
-    print(f"User quotes: {QUOTES_FILE}")
+    print_line("Motivational Quotes")
+    print_line("  python Motivational_Quotes.py [display_quote]  Show one quote")
+    print_line("  python Motivational_Quotes.py --offline        Show a local quote without network or cache")
+    print_line("  python Motivational_Quotes.py --plain          Write only the quote as one line")
+    print_line("  python Motivational_Quotes.py show_help        Show this help")
+    print_line('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
+    print_line(f"User quotes: {QUOTES_FILE}")
 
 
 def add_quote(quote):
@@ -244,7 +257,7 @@ def add_quote(quote):
     # Refresh an active local cache without making it a condition of saving.
     if load_cache() is not None:
         save_cache(load_quotes())
-    print("\n✅ Quote added successfully!\n")
+    print_line("\n✅ Quote added successfully!\n")
 
 
 def main(argv=None):
@@ -261,17 +274,17 @@ def main(argv=None):
         try:
             add_quote(argv[1])
         except ValueError as error:
-            print(error, file=sys.stderr)
+            print_line(str(error), file=sys.stderr)
             return 2
         except OSError:
-            print(
+            print_line(
                 f"Could not save quote to {QUOTES_FILE}. "
                 "Check that the directory exists and is writable, and that Quotes.txt is a file.",
                 file=sys.stderr,
             )
             return 1
     else:
-        print("Unknown command or missing arguments. Run with --help.", file=sys.stderr)
+        print_line("Unknown command or missing arguments. Run with --help.", file=sys.stderr)
         return 2
     return 0
 
@@ -281,7 +294,7 @@ def cli(argv=None):
     try:
         return main(argv)
     except KeyboardInterrupt:
-        print("\nCanceled.", file=sys.stderr)
+        print_line("\nCanceled.", file=sys.stderr)
         return 130
 
 

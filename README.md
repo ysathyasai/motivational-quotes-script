@@ -23,7 +23,7 @@ Use `add_quote` with one nonblank line. Punctuation inside the quote is stored a
 
 For pipelines, use `python Motivational_Quotes.py --offline --plain` to write only the quote on one line. You can also use `--plain` alone.
 
-The typewriter effect runs only on an interactive terminal. Output sent to a pipe or file prints without the delay.
+The typewriter effect runs only on an interactive terminal. Output sent to a pipe or file prints without the delay. When the output encoding cannot represent a character, it is shown as a Unicode escape. Quote files remain UTF-8.
 
 ## Data and terminal startup
 
