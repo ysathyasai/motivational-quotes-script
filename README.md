@@ -13,6 +13,7 @@ python Motivational_Quotes.py
 python Motivational_Quotes.py --offline
 python Motivational_Quotes.py --help
 python Motivational_Quotes.py list_quotes
+python Motivational_Quotes.py quote_source
 python Motivational_Quotes.py add_quote "Write one small test."
 ```
 
@@ -29,6 +30,8 @@ The typewriter effect runs only on an interactive terminal. Output sent to a pip
 Use `list_quotes` to review the same local quote list used by offline mode, in file order and without changing it or contacting the network.
 
 If a launcher cannot pass flags, set `MOTIVATIONAL_QUOTES_OFFLINE=1` in its environment. Only `1` enables this default; the explicit `--offline` flag always works. No shell configuration is changed.
+
+Use `quote_source` to see which local file would be used, or whether the built-in list is active. It does not print quote contents or check the cache or online service.
 
 ## Data and terminal startup
 

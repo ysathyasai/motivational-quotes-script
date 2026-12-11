@@ -71,8 +71,8 @@ def initialize_quotes_file():
         with file:
             file.write("\n".join(quotes) + "\n")
 
-def load_quotes():
-    """Return the first usable list: user file, bundle, then built-ins."""
+def load_local_source():
+    """Return (quotes, file path) for the first usable local source."""
     for path in dict.fromkeys((QUOTES_FILE, BUNDLED_QUOTES)):
         try:
             with open(path, encoding="utf-8-sig") as source:
@@ -80,8 +80,14 @@ def load_quotes():
         except (OSError, UnicodeError):
             continue
         if quotes:
-            return quotes
-    return DEFAULT_QUOTES.copy()
+            return quotes, path
+    return DEFAULT_QUOTES.copy(), None
+
+
+def load_quotes():
+    """Return the local list without the file path."""
+    quotes, _ = load_local_source()
+    return quotes
 
 
 QUOTE_API_URL = "https://zenquotes.io/api/random"
@@ -237,6 +243,7 @@ def show_help():
     print_line("  python Motivational_Quotes.py --plain          Write only the quote as one line")
     print_line("  python Motivational_Quotes.py show_help        Show this help")
     print_line("  python Motivational_Quotes.py list_quotes      List local quotes in file order")
+    print_line("  python Motivational_Quotes.py quote_source     Show the active local quote source")
     print_line('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
     print_line(f"User quotes: {QUOTES_FILE}")
 
@@ -279,6 +286,9 @@ def main(argv=None):
         display_quote(offline=offline, plain="--plain" in display_options)
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
+    elif argv == ["quote_source"]:
+        _, source = load_local_source()
+        print_line(f"Local source: {source or 'built-in quotes'}")
     elif argv == ["list_quotes"]:
         for quote in load_quotes():
             print_line(remove_ansi_codes(quote))
