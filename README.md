@@ -28,6 +28,8 @@ The typewriter effect runs only on an interactive terminal. Output sent to a pip
 
 Use `list_quotes` to review the same local quote list used by offline mode, in file order and without changing it or contacting the network.
 
+If a launcher cannot pass flags, set `MOTIVATIONAL_QUOTES_OFFLINE=1` in its environment. Only `1` enables this default; the explicit `--offline` flag always works. No shell configuration is changed.
+
 ## Data and terminal startup
 
 - Existing user quotes and cache in `~/The_Computer/Terminal/` are used as before. If the user file is missing, blank or unreadable, the script tries bundled `Quotes.txt` before using built-in quotes. UTF-8 files with or without a byte-order mark are supported. Adding the first user quote initializes a copy of that list in the user directory.

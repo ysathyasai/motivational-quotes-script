@@ -42,3 +42,36 @@ class OfflineQuoteTests(unittest.TestCase):
                                 encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=10)
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("--offline", result.stdout)
+
+    def test_offline_environment_setting_overrides_active_cache_in_cli(self):
+        import json
+        import time
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            home = root / "Home fixture"
+            data = home / "The_Computer" / "Terminal"
+            data.mkdir(parents=True)
+            script = root / "Motivational_Quotes.py"
+            shutil.copyfile(app.__file__, script)
+            (root / "Quotes.txt").write_text("Local fixture.\n", encoding="utf-8")
+            cache = data / "quotes_cache.json"
+            original = json.dumps({"timestamp": time.time(), "quotes": ["Cache fixture."]}).encode()
+            cache.write_bytes(original)
+            env = {**os.environ, "HOME": str(home), "USERPROFILE": str(home), "PYTHONIOENCODING": "utf-8",
+                   "MOTIVATIONAL_QUOTES_OFFLINE": "1"}
+            result = subprocess.run([sys.executable, str(script), "--plain"], cwd=root, env=env,
+                                    capture_output=True, text=True, encoding="utf-8", timeout=10)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(result.stdout, "Local fixture.\n")
+            self.assertEqual(cache.read_bytes(), original)
+            self.assertEqual(list(data.iterdir()), [cache])
+
+    def test_offline_setting_is_explicit_and_combines_with_flag(self):
+        cases = [("1", [], True), ("0", [], False), ("0", ["--offline"], True)]
+        for configured, args, expected in cases:
+            with (self.subTest(configured=configured, args=args),
+                  patch.dict(os.environ, {"MOTIVATIONAL_QUOTES_OFFLINE": configured}),
+                  patch.object(app, "display_quote") as display):
+                self.assertEqual(app.main(args), 0)
+                display.assert_called_once_with(offline=expected, plain=False)

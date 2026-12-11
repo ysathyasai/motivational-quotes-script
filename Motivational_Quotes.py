@@ -275,7 +275,8 @@ def main(argv=None):
     display_args = argv[1:] if argv[:1] == ["display_quote"] else argv
     display_options = set(display_args)
     if display_options <= {"--offline", "--plain"} and len(display_options) == len(display_args):
-        display_quote(offline="--offline" in display_options, plain="--plain" in display_options)
+        offline = "--offline" in display_options or os.environ.get("MOTIVATIONAL_QUOTES_OFFLINE") == "1"
+        display_quote(offline=offline, plain="--plain" in display_options)
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
     elif argv == ["list_quotes"]:
