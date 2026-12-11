@@ -1,3 +1,5 @@
+import errno
+import stat
 import os  # Import the os module for interacting with the operating system
 import random  # Import the random module for generating random numbers
 import requests  # Import the requests module for making HTTP requests
@@ -304,11 +306,20 @@ def run_script():
         status = cli()
         sys.stdout.flush()
         return status
-    except BrokenPipeError:
+    except OSError as error:
+        stdout_fd = sys.stdout.fileno()
+        # The Windows CRT returns EINVAL when flushing a closed stdout pipe.
+        windows_closed_pipe = (
+            os.name == "nt"
+            and error.errno == errno.EINVAL
+            and stat.S_ISFIFO(os.fstat(stdout_fd).st_mode)
+        )
+        if not isinstance(error, BrokenPipeError) and not windows_closed_pipe:
+            raise
         # Python also flushes stdout at shutdown. Redirect only this process.
         # See https://docs.python.org/3/library/signal.html#note-on-sigpipe
         with open(os.devnull, "wb") as null_stream:
-            os.dup2(null_stream.fileno(), sys.stdout.fileno())
+            os.dup2(null_stream.fileno(), stdout_fd)
         return 1
 
 
