@@ -236,6 +236,7 @@ def show_help():
     print_line("  python Motivational_Quotes.py --offline        Show a local quote without network or cache")
     print_line("  python Motivational_Quotes.py --plain          Write only the quote as one line")
     print_line("  python Motivational_Quotes.py show_help        Show this help")
+    print_line("  python Motivational_Quotes.py list_quotes      List local quotes in file order")
     print_line('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
     print_line(f"User quotes: {QUOTES_FILE}")
 
@@ -277,6 +278,9 @@ def main(argv=None):
         display_quote(offline="--offline" in display_options, plain="--plain" in display_options)
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
+    elif argv == ["list_quotes"]:
+        for quote in load_quotes():
+            print_line(remove_ansi_codes(quote))
     elif len(argv) == 2 and argv[0] == "add_quote":
         try:
             add_quote(argv[1])
