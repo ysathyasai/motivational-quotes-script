@@ -12,6 +12,7 @@ A small Python command-line tool that prints a motivational quote. It can use Ze
 python Motivational_Quotes.py
 python Motivational_Quotes.py --offline
 python Motivational_Quotes.py --help
+python Motivational_Quotes.py list_quotes
 python Motivational_Quotes.py add_quote "Write one small test."
 ```
 
@@ -24,6 +25,8 @@ Use `add_quote` with one nonblank line. Punctuation inside the quote is stored a
 For pipelines, use `python Motivational_Quotes.py --offline --plain` to write only the quote on one line. You can also use `--plain` alone.
 
 The typewriter effect runs only on an interactive terminal. Output sent to a pipe or file prints without the delay. When the output encoding cannot represent a character, it is shown as a Unicode escape. Quote files remain UTF-8.
+
+Use `list_quotes` to review the same local quote list used by offline mode, in file order and without changing it or contacting the network.
 
 ## Data and terminal startup
 
