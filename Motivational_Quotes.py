@@ -276,5 +276,14 @@ def main(argv=None):
     return 0
 
 
+def cli(argv=None):
+    """Report user cancellation without printing an exception traceback."""
+    try:
+        return main(argv)
+    except KeyboardInterrupt:
+        print("\nCanceled.", file=sys.stderr)
+        return 130
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(cli())
