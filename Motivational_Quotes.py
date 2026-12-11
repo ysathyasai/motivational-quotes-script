@@ -298,5 +298,19 @@ def cli(argv=None):
         return 130
 
 
+def run_script():
+    """Handle a downstream reader closing the process's stdout pipe."""
+    try:
+        status = cli()
+        sys.stdout.flush()
+        return status
+    except BrokenPipeError:
+        # Python also flushes stdout at shutdown. Redirect only this process.
+        # See https://docs.python.org/3/library/signal.html#note-on-sigpipe
+        with open(os.devnull, "wb") as null_stream:
+            os.dup2(null_stream.fileno(), sys.stdout.fileno())
+        return 1
+
+
 if __name__ == "__main__":
-    raise SystemExit(cli())
+    raise SystemExit(run_script())
