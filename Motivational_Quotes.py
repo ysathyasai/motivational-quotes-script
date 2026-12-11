@@ -63,7 +63,12 @@ def initialize_quotes_file():
     if not os.path.exists(QUOTES_FILE):
         quotes = load_quotes()
         os.makedirs(TERMINAL_FOLDER, exist_ok=True)
-        with open(QUOTES_FILE, "w", encoding="utf-8") as file:
+        try:
+            file = open(QUOTES_FILE, "x", encoding="utf-8")
+        except FileExistsError:
+            # A separate first run may have created the file after the check.
+            return
+        with file:
             file.write("\n".join(quotes) + "\n")
 
 def load_quotes():
