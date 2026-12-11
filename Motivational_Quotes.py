@@ -241,6 +241,9 @@ def add_quote(quote):
             newline = b"\n"
         separator = newline if size and not tail.endswith((b"\r", b"\n")) else b""
         file.write(separator + text.encode("utf-8") + newline)
+    # Refresh an active local cache without making it a condition of saving.
+    if load_cache() is not None:
+        save_cache(load_quotes())
     print("\n✅ Quote added successfully!\n")
 
 
