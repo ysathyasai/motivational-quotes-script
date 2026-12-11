@@ -194,10 +194,15 @@ def type_effect(text, delay=0.03):
         time.sleep(delay)
 
 
-def display_quote(*, offline=False):
+def display_quote(*, offline=False, plain=False):
     """
     Display a quote.
     """
+    if plain:
+        quote = remove_ansi_codes(get_quote(offline=offline))
+        print(" ".join(line.strip() for line in quote.splitlines() if line.strip()))
+        return
+
     print(Fore.YELLOW + "\n💡 Work Motivation 💡\n" + Style.RESET_ALL)  # Print the header
     type_effect(Fore.BLUE + get_quote(offline=offline) + Style.RESET_ALL + "\n")  # Display the quote with a typewriter effect in blue
     print("\n")
@@ -209,6 +214,7 @@ def show_help():
     print("Motivational Quotes")
     print("  python Motivational_Quotes.py [display_quote]  Show one quote")
     print("  python Motivational_Quotes.py --offline        Show a local quote without network or cache")
+    print("  python Motivational_Quotes.py --plain          Write only the quote as one line")
     print("  python Motivational_Quotes.py show_help        Show this help")
     print('  python Motivational_Quotes.py add_quote "your quote"   Add a local quote')
     print(f"User quotes: {QUOTES_FILE}")
@@ -242,10 +248,10 @@ def main(argv=None):
     """Run the selected command without installing shell hooks."""
     argv = sys.argv[1:] if argv is None else argv
     init(autoreset=True)
-    if not argv or argv == ["display_quote"]:
-        display_quote()
-    elif argv in (["--offline"], ["display_quote", "--offline"]):
-        display_quote(offline=True)
+    display_args = argv[1:] if argv[:1] == ["display_quote"] else argv
+    display_options = set(display_args)
+    if display_options <= {"--offline", "--plain"} and len(display_options) == len(display_args):
+        display_quote(offline="--offline" in display_options, plain="--plain" in display_options)
     elif argv in (["show_help"], ["--help"], ["-h"]):
         show_help()
     elif len(argv) == 2 and argv[0] == "add_quote":
