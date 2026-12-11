@@ -55,3 +55,25 @@ class CacheReadTests(unittest.TestCase):
             with self.subTest(data=data):
                 self.write_cache(data)
                 self.assertIsNone(app.load_cache())
+
+    def test_adding_a_quote_refreshes_a_fresh_local_cache(self):
+        self.write_cache({"timestamp": self.NOW - 10, "quotes": ["Older cache."]})
+        app.add_quote("A freshly added quote.")
+        self.assertEqual(app.load_cache(), ["Offline fixture.", "A freshly added quote."])
+        with (patch.object(app, "fetch_quote_from_web", side_effect=AssertionError("No HTTP expected")),
+              patch.object(app.random, "choice", side_effect=lambda quotes: quotes[-1])):
+            self.assertEqual(app.get_quote(), "A freshly added quote.")
+
+    def test_adding_does_not_create_an_optional_cache(self):
+        app.add_quote("A freshly added quote.")
+        self.assertEqual(app.load_quotes(), ["Offline fixture.", "A freshly added quote."])
+        self.assertFalse(self.cache.exists())
+
+    def test_a_cache_replace_error_does_not_undo_an_added_quote(self):
+        self.write_cache({"timestamp": self.NOW - 10, "quotes": ["Older cache."]})
+        before = self.cache.read_bytes()
+        with patch.object(app.os, "replace", side_effect=PermissionError("fixture")) as replace:
+            self.assertEqual(app.main(["add_quote", "A freshly added quote."]), 0)
+        replace.assert_called_once()
+        self.assertEqual(app.load_quotes(), ["Offline fixture.", "A freshly added quote."])
+        self.assertEqual(self.cache.read_bytes(), before)
