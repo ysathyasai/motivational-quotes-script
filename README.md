@@ -21,6 +21,8 @@ Use `--offline` to read quotes from local files only, without contacting ZenQuot
 
 Use `add_quote` with one nonblank line. Punctuation inside the quote is stored as entered.
 
+For pipelines, use `python Motivational_Quotes.py --offline --plain` to write only the quote on one line. You can also use `--plain` alone.
+
 The typewriter effect runs only on an interactive terminal. Output sent to a pipe or file prints without the delay.
 
 ## Data and terminal startup
